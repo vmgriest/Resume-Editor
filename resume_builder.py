@@ -30,12 +30,18 @@ import os
 import sys
 from pathlib import Path
 
+from dotenv import load_dotenv
+load_dotenv()
+
 try:
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow
     from googleapiclient.discovery import build
     from groq import Groq
+    from groq import RateLimitError as GroqRateLimitError
+    import openai
+    from json_repair import repair_json
 except ImportError as e:
     print(f"[error] Missing dependency: {e}")
     print("Run: pip install -r requirements.txt")
@@ -44,7 +50,10 @@ except ImportError as e:
 PROFILE_PATH  = Path("data/profile.json")
 TOKEN_PATH    = Path("token.json")
 CREDS_PATH    = Path("credentials.json")
-SCOPES        = ["https://www.googleapis.com/auth/documents"]
+SCOPES        = [
+    "https://www.googleapis.com/auth/documents",
+    "https://www.googleapis.com/auth/drive.metadata",
+]
 GROQ_MODEL    = "llama-3.3-70b-versatile"
 
 
@@ -118,6 +127,26 @@ def get_groq_client() -> Groq:
     return Groq(api_key=api_key)
 
 
+OLLAMA_MODEL = "llama3:8b"
+OLLAMA_BASE_URL = "http://localhost:11434/v1"
+
+
+def _generate_with_ollama(prompt: str) -> str:
+    print("Groq rate limit hit — falling back to Ollama (llama3 local)...")
+    client = openai.OpenAI(base_url=OLLAMA_BASE_URL, api_key="ollama")
+    response = client.chat.completions.create(
+        model=OLLAMA_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+    )
+    text = response.choices[0].message.content
+    # Ollama may wrap the JSON in prose — extract just the JSON object
+    start = text.find("{")
+    end = text.rfind("}") + 1
+    if start == -1 or end == 0:
+        return text
+    return text[start:end]
+
+
 def generate_resume(client: Groq, profile: dict, job_description: str) -> dict:
     clean = {k: v for k, v in profile.items() if not k.startswith("_")}
     prompt = GROQ_PROMPT.format(
@@ -125,20 +154,27 @@ def generate_resume(client: Groq, profile: dict, job_description: str) -> dict:
         job=job_description,
     )
 
-    print("Tailoring resume with Groq (free)...")
-    response = client.chat.completions.create(
-        model=GROQ_MODEL,
-        messages=[{"role": "user", "content": prompt}],
-        response_format={"type": "json_object"},
-    )
+    print("Tailoring resume with Groq...")
+    try:
+        response = client.chat.completions.create(
+            model=GROQ_MODEL,
+            messages=[{"role": "user", "content": prompt}],
+            response_format={"type": "json_object"},
+        )
+        text = response.choices[0].message.content
+    except GroqRateLimitError:
+        text = _generate_with_ollama(prompt)
 
-    text = response.choices[0].message.content
     try:
         resume_data = json.loads(text)
-    except json.JSONDecodeError as e:
-        print(f"[error] Groq returned invalid JSON: {e}")
-        print("Response preview:", text[:400])
-        sys.exit(1)
+    except json.JSONDecodeError:
+        print("JSON has minor issues, attempting auto-repair...")
+        try:
+            resume_data = json.loads(repair_json(text))
+        except Exception as e:
+            print(f"[error] Could not parse AI response: {e}")
+            print("Response preview:", text[:400])
+            sys.exit(1)
 
     # Inject GitHub URLs from profile — Groq doesn't preserve them
     url_map = {p["name"].lower(): p.get("url", "") for p in profile.get("projects", [])}
@@ -184,6 +220,17 @@ def get_google_creds():
 
 def get_docs_service(creds):
     return build("docs", "v1", credentials=creds)
+
+
+def get_drive_service(creds):
+    return build("drive", "v3", credentials=creds)
+
+
+def rename_doc(drive_service, doc_id: str, title: str) -> None:
+    drive_service.files().update(
+        fileId=doc_id,
+        body={"name": title},
+    ).execute()
 
 
 # ---------------------------------------------------------------------------
@@ -660,17 +707,21 @@ examples:
     # Write to Google Doc
     creds = get_google_creds()
     service = get_docs_service(creds)
+    drive_service = get_drive_service(creds)
+
+    name = info.get("name", "Resume")
+    company = resume_data.get("target_company", "Resume")
+    title = f"{name} — {company}"
 
     if args.doc_id:
         doc_id = args.doc_id
         print(f"\nUpdating existing doc...")
+        print(f"Renaming doc to: {title}")
+        rename_doc(drive_service, doc_id, title)
     else:
-        name = info.get("name", "Resume")
-        company = resume_data.get("target_company", "Resume")
-        title = f"{name} — {company}"
         doc = service.documents().create(body={"title": title}).execute()
         doc_id = doc["documentId"]
-        print(f"\nCreated new Google Doc...")
+        print(f"\nCreated new Google Doc: {title}")
 
     write_to_doc(service, doc_id, resume_data, info)
 

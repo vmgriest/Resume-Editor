@@ -1,65 +1,121 @@
-About the job
+ob Description
 
-The Company
+We made history and now we work to transform the future – for our customers, our communities and our families. You'll see your work on the road every day, helping people move freely and pursue their dreams. At Toyota, you can build more than vehicles. Come build what matters.
 
-Savance is a fast-paced, dynamic and challenging software development company located in Commerce, MI. For more information on Savance Workplace business solutions, see our Savance Workplace website. We take a very collaborative approach to our work and seek candidates who are the right cultural and technical fit to ensure our core mission of creating and supporting great software is realized. To excel at Savance, you must love to be challenged, seek out opportunities to develop your skills, be confident yet humble, and be able to learn from your mistakes. We thrive on smart, independent, and initiative-taking people who get along well with others. We expect a lot from our team, but a lot is offered in return. If you have a can-do attitude and seek a challenging, rewarding position with a great team, Savance is the place for you!
 
-Position Overview
+Enterprise Technology plays a critical part in shaping the future of mobility. If you’re looking for the chance to leverage advanced technology to redefine the transportation landscape, enhance the customer experience and improve people’s lives, this is the opportunity for you. Join us and challenge your IT expertise and analytical skills to help create vehicles that are as smart as you are.
 
-Savance Workplace is seeking a highly skilled and motivated Mid to Senior Software Engineer who is passionate about building high-quality software and solving complex, real-world problems. This role is ideal for an experienced engineer who enjoys taking ownership of projects end-to-end—from understanding customer and business needs through designing, implementing, testing, and delivering reliable solutions. As a member of our small but mighty engineering team, you will play a key role in shaping our products, contributing to technical decisions, and supporting the growth of the team.
+ 
 
-Job Responsibilities
+Join Toyota’s Fleet Management engineering team to transform the Toyota Pro Fleet ownership experience for commercial customers and dealer partners.
 
-    Participate in the full software development lifecycle, including requirements gathering, design, development, testing, deployment, and maintenance.
-    Design, develop, and maintain scalable Windows and web-based applications using current company standards, tools, and best practices.
-    Collaborate with product managers, engineers, support staff, and customers to define requirements and design effective solutions.
-    Take ownership of complex features or systems from concept through production release.
-    Research, diagnose, and resolve complex software defects, including high-impact and escalated customer issues.
-    Review code and provide constructive feedback to improve overall code quality, performance, and maintainability.
-    Mentor and support junior developers by sharing technical knowledge and best practices.
-    Assist with estimation, planning, and prioritization of development tasks and projects.
-    Create and maintain technical documentation such as design documentation and developer guides.
-    Stay current with industry trends, emerging technologies, and best practices, and recommend improvements when appropriate.
+Our platform sits at the intersection of connected vehicles, cloud services, and customer-centric digital applications. We build systems that turn vehicle and service data into proactive insights and operational tools for fleet operators.
 
-Qualifications & Expectations
+In this position... 
 
-    Strong proficiency in software development with a focus on building reliable, maintainable, and scalable solutions.
-    Experience designing and implementing applications using Microsoft-based technologies, including C# / .NET.
-    Solid understanding of relational databases, particularly SQL Server, including schema design and query optimization.
-    Experience with modern web technologies and frameworks (e.g., Angular or similar).
-    Proficiency with version control systems such as Git and familiarity with CI/CD pipelines and tools like Azure DevOps.
-    Strong analytical, problem-solving, and debugging skills.
-    Ability to work independently with minimal supervision while effectively collaborating with a team.
-    Strong written and verbal communication skills, including the ability to explain technical concepts to non-technical audiences.
+You will work on modern cloud-native applications, building React-based web interfaces and Java Spring Boot microservices that run in containerized environments on Google Cloud. Engineers on our team own systems end-to-end—from architecture and development through deployment, monitoring, and continuous improvement.
 
-Our Ideal Candidate Is
+We value pragmatic engineering, strong collaboration, and a culture of continuous improvement that emphasizes reliability, maintainability, and developer productivity.
+Responsibilities
 
-    Passionate about software development and continuously improving their craft.
-    Self-motivated, organized, and able to manage multiple priorities in a fast-paced environment.
-    Comfortable taking ownership of work and being accountable for outcomes.
-    Detail-oriented with a strong commitment to quality and reliability.
-    Customer-focused, with an understanding of how technical decisions impact end users.
-    Confident yet humble, open to feedback, and willing to mentor others.
+What you'll do...
 
-Education & Experience
+    Design and deliver full-stack applications
+    Build and maintain React-based web applications and backend services that deliver reliable and intuitive experiences for fleet customers and internal users.
 
-    Bachelor’s degree in Computer Science, Software Engineering, or a related field, or equivalent practical experience.
-    4+ years of professional software development experience, or equivalent demonstrated expertise.
-    Experience developing Windows and/or web-based applications in a professional environment.
-    Experience working directly with customers or stakeholders to gather requirements and deliver solutions.
-    Ongoing willingness to learn new technologies and adapt to evolving tools and processes.
+    Develop backend services
+    Design and implement Java Spring Boot microservices and APIs that support the Fleet Management platform and integrate with other enterprise systems.
 
-Compensation & Benefits
+    Build scalable cloud systems
+    Develop and deploy containerized services using Docker and cloud infrastructure platforms such as Google Cloud.
 
-    100k+ salary based on experience
-    Performance-based bonuses
-    2 weeks of paid time off, increasing with tenure
-    8-10 paid holidays a year
-    401k with company matching
-    Health, dental, and vision insurance
-    Flexible working schedule
-    Remote, work from home position
+    Drive quality and reliability
+    Improve maintainability, performance, and reliability through automated testing, code reviews, monitoring, and observability.
 
-Main Office Location:
+    Own systems in production
+    Participate in incident response and operational improvements as part of a sustainable on-call rotation.
 
-2655 E. Oakley Park Rd. Ste 210, Commerce Township, MI 48390
+    Collaborate across teams
+    Partner with product managers, designers, and other engineering teams to deliver customer-focused solutions.
+
+    Mentor and elevate the team
+    Share knowledge, support peer development, and help define engineering standards and architectural direction.
+
+    Improve developer productivity
+    Adopt and leverage modern development tools, including AI-assisted tools such as GitHub Copilot and Google Gemini, to accelerate delivery and improve code quality.
+
+Qualifications
+
+You'll have...
+
+    Bachelor's in computer science or in similar field of study. 
+
+    6+ years of professional software engineering experience
+
+    Strong programming skills in modern languages such as Java, TypeScript, Python, or Go
+
+    Experience building modern web applications, preferably using frameworks such as React
+
+    Experience designing and implementing backend services or APIs, ideally using Java and Spring Boot
+
+    Experience working with relational databases such as PostgreSQL
+
+    Experience working with cloud platforms (AWS, Azure, or GCP)
+
+    Experience working with containerized applications using Docker or similar technologies
+
+    Strong collaboration skills and the ability to work effectively across teams
+
+    A customer-focused mindset with the ability to translate product needs into technical solutions
+
+     
+
+     
+
+Even better, you may have...
+
+    Experience building full-stack applications using React and Java/Spring Boot
+
+    Experience designing APIs and service interfaces, including RESTful or GraphQL APIs, and familiarity with event-driven or event-sourced microservice architectures.
+
+    Experience deploying containerized workloads to Google Cloud Run or Kubernetes-based platforms
+
+    Experience improving observability through metrics, logging, and distributed tracing
+
+    Ability to debug production issues across multiple services and layers of the stack
+
+    Experience building or integrating AI/ML-powered features, including applications using Large Language Models (LLMs)
+
+ 
+
+ 
+
+You may not check every box, or your experience may look a little different from what we've outlined, but if you think you can bring value to Toyota Motor Company, we encourage you to apply!
+
+As an established global company, we offer the benefit of choice. You can choose what your Toyota future will look like: will your story span the globe, or keep you close to home? Will your career be a deep dive into what you love, or a series of new teams and new skills? Will you be a leader, a changemaker, a technical expert, a culture builder…or all of the above? No matter what you choose, we offer a work life that works for you, including:
+• Immediate medical, dental, vision and prescription drug coverage
+• Flexible family care days, paid parental leave, new parent ramp-up programs, subsidized back-up child care and more
+• Family building benefits including adoption and surrogacy expense reimbursement, fertility treatments, and more
+• Vehicle discount program for employees and family members and management leases
+• Tuition assistance
+• Established and active employee resource groups
+• Paid time off for individual and team community service 
+• A generous schedule of paid holidays, including the week between Christmas and New Year’s Day 
+• Paid time off and the option to purchase additional vacation time. 
+
+This position is a salary grade 7-8 and ranges from $97,140-190,500., 
+
+  
+Final determination of salary grade will be based on candidate's skills and experience, and base salary will be set within the applicable range according to job scope, responsibility and competitive market value.
+
+For more information on salary and benefits, click here: https://Toyotacareers.co/GSR
+
+Visa sponsorship is not available for this position.
+
+Candidates for positions with Toyota Motor Company must be legally authorized to work in the United States. Verification of employment eligibility will be required at the time of hire.
+
+We are an Equal Opportunity Employer. All qualified applicants will receive consideration for employment without regard to race, religion, color, age, sex, national origin, sexual orientation, gender identity, disability status or protected veteran status. In the United States, if you need a reasonable accommodation for the online application process due to a disability, please call 1-888-336-0660.
+
+This position is hybrid. Candidates who are in commuting distance to a Toyota hub location may be required to be onsite four or more days per week. #LI-Hybrid
+
+   #LI-PS2 
