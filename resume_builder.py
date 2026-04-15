@@ -1,0 +1,646 @@
+#!/usr/bin/env python3
+"""
+Resume Builder — Google Docs Edition.
+
+Free stack:
+  - Groq API  (free at console.groq.com — no credit card)
+  - Google Docs API  (writes a properly formatted, shareable document)
+
+First-time setup:
+  1. Groq API key (free):
+       https://console.groq.com → API Keys → Create API Key
+       set GROQ_API_KEY=gsk_...
+
+  2. Google Docs API credentials:
+       python resume_builder.py --setup
+
+  3. Fill in your profile:
+       data/profile.json
+
+Usage:
+  python resume_builder.py                          interactive job description
+  python resume_builder.py --job-file job.txt       load from file
+  python resume_builder.py --job-text "..."         inline text
+  python resume_builder.py --doc-id 1BxiMVs0...    update an existing doc
+"""
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+
+try:
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+    from google_auth_oauthlib.flow import InstalledAppFlow
+    from googleapiclient.discovery import build
+    from groq import Groq
+except ImportError as e:
+    print(f"[error] Missing dependency: {e}")
+    print("Run: pip install -r requirements.txt")
+    sys.exit(1)
+
+PROFILE_PATH  = Path("data/profile.json")
+TOKEN_PATH    = Path("token.json")
+CREDS_PATH    = Path("credentials.json")
+SCOPES        = ["https://www.googleapis.com/auth/documents"]
+GROQ_MODEL    = "llama-3.3-70b-versatile"
+
+
+# ---------------------------------------------------------------------------
+# Gemini — AI resume tailoring
+# ---------------------------------------------------------------------------
+
+GROQ_PROMPT = """\
+You are an expert resume writer. Given a candidate's complete profile and a job \
+description, create a tailored resume. Use ONLY information from the profile — \
+never fabricate or embellish anything.
+
+RULES:
+- Include ALL work experience entries from the profile — never omit any job.
+- Select the most relevant bullets for each role (3-5 max per job).
+- Write a new professional summary (3-4 sentences) tuned to this specific job.
+- Include ALL projects from the profile. Lead with the most relevant ones, but keep every project.
+- Keep every bullet to one line, starting with an action verb.
+- Skills must only contain items actually in the profile.
+
+Return ONLY valid JSON — no markdown fences, no explanation — matching this schema:
+{{
+  "target_company": "string (the company being applied to)",
+  "summary": "string",
+  "experience": [
+    {{
+      "title": "string",
+      "company": "string",
+      "dates": "string",
+      "location": "string",
+      "bullets": ["string"]
+    }}
+  ],
+  "education": [
+    {{
+      "degree": "string",
+      "institution": "string",
+      "location": "string",
+      "date": "string",
+      "gpa": "string",
+      "honors": "string"
+    }}
+  ],
+  "projects": [
+    {{
+      "name": "string",
+      "description": "string",
+      "technologies": "string"
+    }}
+  ],
+  "skills": {{
+    "Category": "skill1, skill2, skill3"
+  }}
+}}
+
+CANDIDATE PROFILE:
+{profile}
+
+JOB DESCRIPTION:
+{job}
+"""
+
+
+def get_groq_client() -> Groq:
+    api_key = os.environ.get("GROQ_API_KEY")
+    if not api_key:
+        print("[error] GROQ_API_KEY is not set.")
+        print("  Get a free key (no credit card): https://console.groq.com → API Keys")
+        print('  Then run:  $env:GROQ_API_KEY="gsk_..."')
+        sys.exit(1)
+    return Groq(api_key=api_key)
+
+
+def generate_resume(client: Groq, profile: dict, job_description: str) -> dict:
+    clean = {k: v for k, v in profile.items() if not k.startswith("_")}
+    prompt = GROQ_PROMPT.format(
+        profile=json.dumps(clean, indent=2),
+        job=job_description,
+    )
+
+    print("Tailoring resume with Groq (free)...")
+    response = client.chat.completions.create(
+        model=GROQ_MODEL,
+        messages=[{"role": "user", "content": prompt}],
+        response_format={"type": "json_object"},
+    )
+
+    text = response.choices[0].message.content
+    try:
+        resume_data = json.loads(text)
+    except json.JSONDecodeError as e:
+        print(f"[error] Groq returned invalid JSON: {e}")
+        print("Response preview:", text[:400])
+        sys.exit(1)
+
+    # Inject GitHub URLs from profile — Groq doesn't preserve them
+    url_map = {p["name"].lower(): p.get("url", "") for p in profile.get("projects", [])}
+    for proj in resume_data.get("projects", []):
+        if not proj.get("url"):
+            name = proj.get("name", "").lower()
+            # Exact match first, then partial
+            url = url_map.get(name, "")
+            if not url:
+                for pname, purl in url_map.items():
+                    if name in pname or pname in name:
+                        url = purl
+                        break
+            proj["url"] = url
+
+    return resume_data
+
+
+# ---------------------------------------------------------------------------
+# Google Docs — authentication
+# ---------------------------------------------------------------------------
+
+def get_google_creds():
+    if not CREDS_PATH.exists():
+        print("[error] credentials.json not found.")
+        print("Run:  python resume_builder.py --setup  for instructions.")
+        sys.exit(1)
+
+    creds = None
+    if TOKEN_PATH.exists():
+        creds = Credentials.from_authorized_user_file(str(TOKEN_PATH), SCOPES)
+
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(str(CREDS_PATH), SCOPES)
+            creds = flow.run_local_server(port=0)
+        TOKEN_PATH.write_text(creds.to_json())
+
+    return creds
+
+
+def get_docs_service(creds):
+    return build("docs", "v1", credentials=creds)
+
+
+# ---------------------------------------------------------------------------
+# Google Docs — document building
+# ---------------------------------------------------------------------------
+
+class Block:
+    """One paragraph with formatting metadata."""
+    def __init__(
+        self,
+        text: str,
+        style: str = "NORMAL_TEXT",
+        bold: bool = False,
+        italic: bool = False,
+        bullet: bool = False,
+        right_text: str = "",    # appended as \t<text>, right-aligned via tab stop
+        border_bottom: bool = False,
+        bold_chars: int = 0,     # if > 0, only first N chars are bold (inline prefix)
+        links: list = None,      # list of (start_offset, end_offset, url) for hyperlinks
+    ):
+        right_part = ("\t" + right_text) if right_text else ""
+        self.text = text.rstrip("\n") + right_part + "\n"
+        self.style = style
+        self.bold = bold
+        self.italic = italic
+        self.bullet = bullet
+        self.border_bottom = border_bottom
+        self.bold_chars = bold_chars
+        self.right_text = right_text
+        self.links = links or []
+        self.base_len = len(text.rstrip("\n"))  # length before the tab
+
+
+def build_blocks(resume: dict, info: dict) -> list[Block]:
+    """Turn the structured resume data into an ordered list of Blocks."""
+    b: list[Block] = []
+
+    # ── Header ──────────────────────────────────────────────────────────────
+    b.append(Block(info.get("name", "Your Name"), style="HEADING_1"))
+
+    contact_items = [
+        (info.get("email", ""),     None),
+        (info.get("phone", ""),     None),
+        (info.get("location", ""),  None),
+        ("LinkedIn",  info.get("linkedin", "") or None),
+        ("Github",    info.get("github", "")   or None),
+        ("Portfolio", info.get("portfolio", "") or None),
+    ]
+    contact_items = [(label, url) for label, url in contact_items if label]
+    contact_line = ""
+    links = []
+    sep = "  |  "
+    for i, (label, url) in enumerate(contact_items):
+        if i > 0:
+            contact_line += sep
+        start = len(contact_line)
+        contact_line += label
+        end = len(contact_line)
+        if url:
+            links.append((start, end, url))
+    if contact_line:
+        b.append(Block(contact_line, links=links))
+
+    # ── Education ───────────────────────────────────────────────────────────
+    if resume.get("education"):
+        b.append(Block(""))
+        b.append(Block("Education", style="HEADING_2", border_bottom=True))
+        for edu in resume["education"]:
+            inst = edu.get("institution", "")
+            loc  = edu.get("location", "")
+            date = edu.get("date", "")
+            inst_loc = f"{inst}, {loc}" if loc else inst
+            header = f"{inst_loc}  —  {date}" if date else inst_loc
+            b.append(Block(header, bold=True))
+            deg    = edu.get("degree", "")
+            honors = edu.get("honors", "")
+            gpa    = edu.get("gpa", "")
+            parts  = []
+            if honors:
+                deg = f"{deg} - {honors}"
+            if gpa:
+                parts.append(f"GPA {gpa}")
+            detail = f"{deg}  —  {parts[0]}" if parts else deg
+            b.append(Block(detail))
+
+    # ── Work Experience ──────────────────────────────────────────────────────
+    if resume.get("experience"):
+        b.append(Block(""))
+        b.append(Block("Work Experience", style="HEADING_2", border_bottom=True))
+        for exp in resume["experience"]:
+            title = exp.get("title", "")
+            dates = exp.get("dates", "")
+            title_dates = f"{title},  {dates}" if dates else title
+            b.append(Block(title_dates, bold=True, italic=True))
+            co  = exp.get("company", "")
+            loc = exp.get("location", "")
+            co_loc = f"{co}, {loc}" if loc else co
+            b.append(Block(co_loc))
+            for bullet in exp.get("bullets", []):
+                b.append(Block(bullet, bullet=True))
+
+    # ── Projects ────────────────────────────────────────────────────────────
+    if resume.get("projects"):
+        b.append(Block(""))
+        b.append(Block("Projects", style="HEADING_2", border_bottom=True))
+        for proj in resume["projects"]:
+            name = proj.get("name", "")
+            desc = proj.get("description", "")
+            url  = proj.get("url", "")
+            text = f"{name}: {desc}" if desc else name
+            links = [(0, len(name), url)] if url else []
+            b.append(Block(text, bold_chars=len(name) + 1, links=links))
+
+    # ── Technical Skills ────────────────────────────────────────────────────
+    if resume.get("skills"):
+        b.append(Block(""))
+        b.append(Block("Technical Skills", style="HEADING_2", border_bottom=True))
+        for category, items in resume["skills"].items():
+            line = f"{category}: {items}"
+            b.append(Block(line, bold_chars=len(category) + 1))  # bold "Category:"
+
+    return b
+
+
+_FONT_PT = {
+    "HEADING_1": 18,
+    "HEADING_2": 12,
+    "NORMAL_TEXT": 10,
+}
+
+# Content width: 8.5in page - 0.5in left margin - 0.5in right margin = 7.5in = 540pt
+_CONTENT_WIDTH_PT = 540
+
+
+def blocks_to_requests(blocks: list[Block]) -> list[dict]:
+    """
+    Convert blocks into a Google Docs batchUpdate request list.
+
+    Order matters:
+      1. insertText
+      2. paragraph styles (named style, spacing, tab stops, border)
+      3. text styles (font size, bold, italic)
+      4. bullet lists (must come last)
+      5. document style (margins)
+    """
+    # ── 1. insertText ────────────────────────────────────────────────────────
+    full_text = "".join(blk.text for blk in blocks)
+    insert_requests = [
+        {"insertText": {"location": {"index": 1}, "text": full_text}}
+    ]
+
+    # ── 2-4. Walk blocks, collect formatting ─────────────────────────────────
+    para_requests: list[dict] = []
+    text_requests: list[dict] = []
+    bullet_requests: list[dict] = []
+
+    pos = 1
+    for blk in blocks:
+        n = len(blk.text)
+        end = pos + n
+
+        # Named heading style
+        if blk.style != "NORMAL_TEXT":
+            para_requests.append({
+                "updateParagraphStyle": {
+                    "range": {"startIndex": pos, "endIndex": end},
+                    "paragraphStyle": {"namedStyleType": blk.style},
+                    "fields": "namedStyleType",
+                }
+            })
+
+        # Tight spacing on every block
+        para_requests.append({
+            "updateParagraphStyle": {
+                "range": {"startIndex": pos, "endIndex": end},
+                "paragraphStyle": {
+                    "spaceAbove": {"magnitude": 0, "unit": "PT"},
+                    "spaceBelow": {"magnitude": 2, "unit": "PT"},
+                    "lineSpacing": 100,
+                },
+                "fields": "spaceAbove,spaceBelow,lineSpacing",
+            }
+        })
+
+        # Border below section headings
+        if blk.border_bottom:
+            para_requests.append({
+                "updateParagraphStyle": {
+                    "range": {"startIndex": pos, "endIndex": end},
+                    "paragraphStyle": {
+                        "borderBottom": {
+                            "color": {"color": {"rgbColor": {
+                                "red": 0.0, "green": 0.0, "blue": 0.0
+                            }}},
+                            "width": {"magnitude": 0.5, "unit": "PT"},
+                            "padding": {"magnitude": 1, "unit": "PT"},
+                            "dashStyle": "SOLID",
+                        }
+                    },
+                    "fields": "borderBottom",
+                }
+            })
+
+        # Font size (whole block except trailing \n)
+        if n > 1:
+            pt = _FONT_PT.get(blk.style, 10)
+            text_requests.append({
+                "updateTextStyle": {
+                    "range": {"startIndex": pos, "endIndex": end - 1},
+                    "textStyle": {"fontSize": {"magnitude": pt, "unit": "PT"}},
+                    "fields": "fontSize",
+                }
+            })
+
+        # Bold — entire block or prefix only
+        if blk.bold_chars > 0:
+            text_requests.append({
+                "updateTextStyle": {
+                    "range": {"startIndex": pos, "endIndex": pos + blk.bold_chars},
+                    "textStyle": {"bold": True},
+                    "fields": "bold",
+                }
+            })
+        elif blk.bold and n > 1:
+            text_requests.append({
+                "updateTextStyle": {
+                    "range": {"startIndex": pos, "endIndex": end - 1},
+                    "textStyle": {"bold": True},
+                    "fields": "bold",
+                }
+            })
+
+        # Italic
+        if blk.italic and n > 1:
+            text_requests.append({
+                "updateTextStyle": {
+                    "range": {"startIndex": pos, "endIndex": pos + blk.base_len},
+                    "textStyle": {"italic": True},
+                    "fields": "italic",
+                }
+            })
+
+        # Hyperlinks
+        for start_off, end_off, url in blk.links:
+            text_requests.append({
+                "updateTextStyle": {
+                    "range": {
+                        "startIndex": pos + start_off,
+                        "endIndex": pos + end_off,
+                    },
+                    "textStyle": {"link": {"url": url}},
+                    "fields": "link",
+                }
+            })
+
+        if blk.bullet:
+            bullet_requests.append({
+                "createParagraphBullets": {
+                    "range": {"startIndex": pos, "endIndex": end},
+                    "bulletPreset": "BULLET_DISC_CIRCLE_SQUARE",
+                }
+            })
+
+        pos = end
+
+    # ── 5. Narrow margins (0.5 in = 36 pt) ───────────────────────────────────
+    margin = {"magnitude": 36, "unit": "PT"}
+    doc_style_requests = [
+        {
+            "updateDocumentStyle": {
+                "documentStyle": {
+                    "marginTop": margin,
+                    "marginBottom": margin,
+                    "marginLeft": margin,
+                    "marginRight": margin,
+                },
+                "fields": "marginTop,marginBottom,marginLeft,marginRight",
+            }
+        }
+    ]
+
+    return insert_requests + para_requests + text_requests + bullet_requests + doc_style_requests
+
+
+def clear_doc(service, doc_id: str) -> None:
+    """Delete all body content from an existing Google Doc."""
+    doc = service.documents().get(documentId=doc_id).execute()
+    content = doc.get("body", {}).get("content", [])
+    if not content:
+        return
+    end_index = content[-1].get("endIndex", 2) - 1
+    if end_index <= 1:
+        return
+    service.documents().batchUpdate(
+        documentId=doc_id,
+        body={"requests": [
+            {"deleteContentRange": {"range": {"startIndex": 1, "endIndex": end_index}}}
+        ]},
+    ).execute()
+
+
+def write_to_doc(service, doc_id: str, resume: dict, info: dict) -> None:
+    print("Clearing document...")
+    clear_doc(service, doc_id)
+
+    print("Building content...")
+    blocks = build_blocks(resume, info)
+    requests = blocks_to_requests(blocks)
+
+    print(f"Applying {len(requests)} formatting operations...")
+    # Send in batches of 200 to stay within API limits
+    for i in range(0, len(requests), 200):
+        service.documents().batchUpdate(
+            documentId=doc_id,
+            body={"requests": requests[i : i + 200]},
+        ).execute()
+
+
+# ---------------------------------------------------------------------------
+# Utilities
+# ---------------------------------------------------------------------------
+
+def load_profile(path: Path) -> dict:
+    if not path.exists():
+        print(f"[error] Profile not found: {path}")
+        print("Run:  python resume_builder.py --init")
+        sys.exit(1)
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def get_job_description(args: argparse.Namespace) -> str:
+    if args.job_file:
+        p = Path(args.job_file)
+        if not p.exists():
+            print(f"[error] File not found: {args.job_file}")
+            sys.exit(1)
+        return p.read_text(encoding="utf-8").strip()
+
+    if args.job_text:
+        return args.job_text.strip()
+
+    print("Paste the job description, then press Enter and Ctrl+D (Mac/Linux) or Ctrl+Z+Enter (Windows):\n")
+    try:
+        text = sys.stdin.read().strip()
+    except KeyboardInterrupt:
+        print("\nCancelled.")
+        sys.exit(0)
+    if not text:
+        print("[error] No job description provided.")
+        sys.exit(1)
+    return text
+
+
+def print_setup_instructions() -> None:
+    print("""
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 1 — Free Groq API key (no credit card needed)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Go to:  https://console.groq.com
+  2. Sign up / log in → click "API Keys" → "Create API Key"
+  3. Copy the key (starts with gsk_...)
+  4. Set the environment variable:
+       PowerShell: $env:GROQ_API_KEY="gsk_..."
+       Mac/Linux:  export GROQ_API_KEY=gsk_...
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ STEP 2 — Google Docs API credentials (one-time)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  1. Go to:  https://console.cloud.google.com
+  2. Create a new project (top-left dropdown → New Project)
+  3. Enable the Google Docs API:
+       APIs & Services → Enable APIs & Services
+       Search "Google Docs API" → Enable
+  4. Create OAuth credentials:
+       APIs & Services → Credentials
+       → Create Credentials → OAuth client ID
+       → Application type: Desktop app → Create
+       → Download JSON
+  5. Rename the downloaded file to:  credentials.json
+     Move it to this folder:
+""" + f"       {Path.cwd()}" + """
+
+  The first time you run the script, a browser window will open
+  asking you to log in to Google and allow access.
+  After that, authentication is saved automatically to token.json.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ Then run:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  python resume_builder.py --job-file job_posting.txt
+""")
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Resume Builder — Google Docs edition (free, uses Gemini AI)",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+examples:
+  python resume_builder.py --setup                  show setup instructions
+  python resume_builder.py                          paste job description interactively
+  python resume_builder.py --job-file job.txt       load job description from file
+  python resume_builder.py --job-text "..."         inline job description
+  python resume_builder.py --doc-id 1BxiMVs0...    update an existing Google Doc
+        """,
+    )
+    parser.add_argument("--setup", action="store_true",
+                        help="Show setup instructions for Gemini and Google Docs API")
+    parser.add_argument("--job-file", metavar="FILE",
+                        help="Path to a file containing the job description")
+    parser.add_argument("--job-text", metavar="TEXT",
+                        help="Job description as a string argument")
+    parser.add_argument("--doc-id", metavar="ID",
+                        help="Google Doc ID to update instead of creating a new one")
+    parser.add_argument("--profile", metavar="FILE", default=str(PROFILE_PATH),
+                        help=f"Path to profile JSON (default: {PROFILE_PATH})")
+
+    args = parser.parse_args()
+
+    if args.setup:
+        print_setup_instructions()
+        return
+
+    profile = load_profile(Path(args.profile))
+    info = profile.get("personal_info", {})
+    job_description = get_job_description(args)
+
+    # Generate tailored content with Groq
+    groq_client = get_groq_client()
+    resume_data = generate_resume(groq_client, profile, job_description)
+
+    # Write to Google Doc
+    creds = get_google_creds()
+    service = get_docs_service(creds)
+
+    if args.doc_id:
+        doc_id = args.doc_id
+        print(f"\nUpdating existing doc...")
+    else:
+        name = info.get("name", "Resume")
+        company = resume_data.get("target_company", "Resume")
+        title = f"{name} — {company}"
+        doc = service.documents().create(body={"title": title}).execute()
+        doc_id = doc["documentId"]
+        print(f"\nCreated new Google Doc...")
+
+    write_to_doc(service, doc_id, resume_data, info)
+
+    url = f"https://docs.google.com/document/d/{doc_id}/edit"
+    print(f"\nDone! Open your resume:")
+    print(f"  {url}")
+
+
+if __name__ == "__main__":
+    main()

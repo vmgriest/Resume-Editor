@@ -1,0 +1,232 @@
+{
+  "_instructions": "Your personal data store. Add more accomplishments, details, or context at any time — Claude selects what's most relevant per job.",
+
+  "personal_info": {
+    "name": "Vincent Griest",
+    "email": "vmgriest@gmail.com",
+    "phone": "586-596-7309",
+    "location": "Sterling Heights, MI",
+    "linkedin": "https://www.linkedin.com/in/vincent-griest-634487304",
+    "github": "https://github.com/vmgriest",
+    "portfolio": "https://vmgriest.github.io/Portfolio/"
+  },
+
+  "professional_summary": "Computer Science student at Oakland University (AI/ML track, Honors College, GPA 3.85) graduating April 2026, with hands-on full-stack development experience from a software engineering internship at a large fintech company. Comfortable across the stack — from REST APIs and enterprise C#/.NET to Python ML pipelines and computer vision. Passionate about applied AI and building software that solves real problems.",
+
+  "work_experience": [
+    {
+      "company": "The Robot Garage",
+      "title": "Robotics Camp Counselor",
+      "start_date": "February 2026",
+      "end_date": "Present",
+      "location": "Birmingham, MI",
+      "description": "Teaching and mentoring K-12 students in robotics and engineering fundamentals.",
+      "accomplishments": [
+        "Lead K-12 students through end-to-end Lego-based robotics projects covering planning, design, prototyping, programming, testing, and troubleshooting",
+        "Communicate complex engineering concepts to students of varying ages and skill levels",
+        "Foster problem-solving and iterative thinking through hands-on project-based learning"
+      ],
+      "technologies": ["Lego Mindstorms", "Robotics"]
+    },
+    {
+      "company": "United Wholesale Mortgage",
+      "title": "Application Developer Intern",
+      "start_date": "May 2025",
+      "end_date": "August 2025",
+      "location": "Pontiac, MI",
+      "description": "Full-stack software development on internal enterprise web applications at one of the largest wholesale mortgage lenders in the U.S.",
+      "accomplishments": [
+        "Developed full-stack features using C#, HTML, Razor, and AJAX — including a pre-approval letter generator and a dynamic info message block deployed to the company website",
+        "Built REST API endpoints to clear Redis cache with role-based access control, improving system efficiency and reducing stale data issues",
+        "Implemented structured logging and exception handling with unit tests to monitor IT team login activities and track system changes",
+        "Managed the full software development lifecycle: writing code, authoring unit tests, submitting pull requests, and preparing production deployment artifacts",
+        "Collaborated daily with cross-functional teams including product, QA, and business stakeholders to resolve technical challenges and align deliverables with business needs",
+        "Gained hands-on experience with enterprise-scale code organization, CI/CD deployment pipelines, and source control workflows in a large engineering organization"
+      ],
+      "technologies": ["C#", ".NET", "Razor", "HTML", "CSS", "JavaScript", "AJAX", "Redis", "SQL Server", "SSMS", "Azure", "Git"]
+    },
+    {
+      "company": "Oakland University — School of Engineering and Computer Science",
+      "title": "Outreach Teaching Assistant",
+      "start_date": "May 2023",
+      "end_date": "April 2025",
+      "location": "Rochester, MI",
+      "description": "Outreach role promoting computer science and STEM education to K-12 students on behalf of the university.",
+      "accomplishments": [
+        "Designed and delivered instructional computer science and STEM sessions to K-12 audiences",
+        "Presented technical materials, university programs, and CS career pathways to prospective students",
+        "Represented Oakland University SECS at outreach events, building relationships between the university and the broader community"
+      ],
+      "technologies": []
+    }
+  ],
+
+  "skills": {
+    "programming_languages": ["Python", "C#", "JavaScript", "C", "Java", "PHP", "HTML", "CSS", "SQL", "R"],
+    "frameworks_libraries": ["ASP.NET", "Razor Pages", "REST APIs", "AJAX", "Flask", "PyTorch", "JavaFX"],
+    "ai_ml": ["Computer Vision", "Deep Learning", "NLP", "Machine Learning", "Ollama", "Gemma (multimodal LLM)"],
+    "databases": ["MySQL", "SQL Server (SSMS)", "Redis"],
+    "cloud_devops": ["Azure", "Docker", "Git", "CI/CD pipelines", "Source control workflows"],
+    "tools": ["Visual Studio", "GitHub Copilot", "Claude Code"],
+    "soft_skills": ["Cross-functional collaboration", "Technical communication", "Teaching and mentorship", "Problem-solving", "Iterative development"]
+  },
+
+  "education": [
+    {
+      "institution": "Oakland University",
+      "location": "Rochester, MI",
+      "degree": "Bachelor of Science, Computer Science — AI/ML Track",
+      "honors": "Honors College",
+      "graduation_date": "April 2026",
+      "gpa": "3.85/4.00",
+      "relevant_coursework": [
+        "Artificial Intelligence",
+        "Machine Learning",
+        "Data Structures & Algorithms",
+        "Operating Systems",
+        "Database Management Systems",
+        "Computer Vision",
+        "Natural Language Processing",
+        "Software Engineering"
+      ]
+    }
+  ],
+
+  "projects": [
+    {
+      "name": "Produce Freshness Classifier (SpoiledOrNot)",
+      "description": "AI-powered computer vision system that detects produce freshness in real-time using deep learning with ResNet-18 and PyTorch. Integrated Gemma 4 multimodal AI via Ollama for natural language freshness analysis. Served via Flask API.",
+      "technologies": ["Python", "PyTorch", "ResNet-18", "Flask", "Computer Vision", "Deep Learning", "Gemma 4", "Ollama", "Multimodal AI"],
+      "url": "https://github.com/vmgriest/SpoiledOrNot",
+      "highlights": [
+        "Real-time freshness detection using ResNet-18 deep learning model",
+        "Integrated a local multimodal LLM (Gemma 4 via Ollama) for natural language analysis",
+        "Flask REST API backend"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "Mini Search Engine",
+      "description": "Lightweight terminal-based information retrieval system built from scratch, implementing an inverted index with positional tracking to support phrase queries and term frequency ranking.",
+      "technologies": ["Python", "Inverted Index", "Information Retrieval", "TF Ranking"],
+      "url": "https://github.com/vmgriest/MiniSearch-Engine",
+      "highlights": [
+        "Supports phrase queries via positional tracking",
+        "Implements term frequency ranking for result ordering"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "Amazon Reviews Classifier",
+      "description": "Natural language processing system that classifies customer reviews as positive or negative. Serves 4 different machine learning models through a unified REST API, allowing runtime model selection. Applies standard text preprocessing pipelines.",
+      "technologies": ["Python", "NLP", "Machine Learning", "REST API", "scikit-learn", "Flask", "Text Preprocessing"],
+      "url": "https://github.com/vmgriest/Amazon-Reviews-Text-Mining",
+      "highlights": [
+        "Serves 4 ML models via a single unified Flask API",
+        "Supports runtime model selection for comparison"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "Credit Risk Prediction System",
+      "description": "Machine learning system that compares multiple classification models for credit risk assessment. Evaluates and benchmarks different algorithms and serves predictions via a Flask web interface.",
+      "technologies": ["Python", "scikit-learn", "Flask", "Machine Learning", "Classification"],
+      "url": "https://github.com/vmgriest/Credit-Risk-Prediction-System",
+      "highlights": [
+        "Compares multiple ML classification models for risk assessment",
+        "Flask-based web interface for predictions"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "AI Prompt Efficiency Tracker",
+      "description": "Lightweight tool to compare and evaluate prompt and AI model performance. Enables systematic benchmarking of different prompts and models to measure output quality and efficiency.",
+      "technologies": ["Python", "AI", "Prompt Engineering", "Benchmarking"],
+      "url": "https://github.com/vmgriest/AI-Prompt-Efficiency-Tracker",
+      "highlights": [
+        "Systematic comparison of prompt and model performance",
+        "Useful for prompt engineering and model evaluation workflows"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "Quizoodle",
+      "description": "Multi-role academic platform supporting course management, collaborative study set creation, and integrated messaging. Full-stack web application with role-based access for students and instructors.",
+      "technologies": ["PHP", "JavaScript", "HTML", "CSS", "MySQL", "REST API"],
+      "url": "https://github.com/vmgriest/Quizoodle",
+      "highlights": [
+        "Multi-role access control for students and instructors",
+        "Collaborative study sets and integrated messaging"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "Recipe Generator",
+      "description": "Full-stack web application built at Grizzhacks 2024 hackathon that generates recipes from user-provided ingredients. Frontend collects ingredients and sends them to a Flask backend API which executes matching logic.",
+      "technologies": ["Python", "Flask", "HTML", "CSS", "REST API"],
+      "url": "https://github.com/vmgriest/RecipeGenerator",
+      "highlights": [
+        "Built at Grizzhacks 2024 hackathon",
+        "Full-stack web app with client-server API communication"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "Grizz-POP",
+      "description": "Event organizer web platform for Oakland University students. Allows students to discover, create, and manage campus events with persistent database storage.",
+      "technologies": ["PHP", "SQL", "HTML", "CSS"],
+      "url": "https://github.com/vmgriest/Grizz-POP",
+      "highlights": [
+        "Event discovery and management platform for OU students",
+        "PHP backend with SQL persistent storage"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "CocktailMaster",
+      "description": "Cocktail discovery web application powered by TheCocktailDB API. Users can search and browse cocktail recipes fetched from an external REST API via a Flask backend.",
+      "technologies": ["Python", "Flask", "REST API", "HTML", "CSS"],
+      "url": "https://github.com/vmgriest/CocktailMaster",
+      "highlights": [
+        "Integrates third-party REST API (TheCocktailDB)",
+        "Flask backend with dynamic recipe rendering"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "GradeMaster",
+      "description": "Desktop grade management application for teachers and students featuring grade entry, tracking, and data visualization built with JavaFX.",
+      "technologies": ["Java", "JavaFX"],
+      "url": "https://github.com/vmgriest/GradeMaster",
+      "highlights": [
+        "Desktop GUI application using JavaFX",
+        "Grade tracking and visualization for teachers and students"
+      ],
+      "role": "Solo"
+    },
+    {
+      "name": "MoneyConverter",
+      "description": "Currency converter desktop application supporting conversions between USD, JPY, AUD, EUR, and GBP built in Java.",
+      "technologies": ["Java"],
+      "url": "https://github.com/vmgriest/MoneyConverter",
+      "highlights": [
+        "Multi-currency conversion (USD, JPY, AUD, EUR, GBP)"
+      ],
+      "role": "Solo"
+    }
+  ],
+
+  "certifications": [],
+
+  "achievements_awards": [
+    "Honors College member at Oakland University (selective admission based on academic merit)"
+  ],
+
+  "languages": [
+    {"language": "English", "proficiency": "Native"}
+  ],
+
+  "volunteer_leadership": ["National Honors Society","Vice President of Oakland Tennis Club", "Vice President of Oakland Pickle Ball Club"],
+
+  "additional_context": "Currently graduating April 2026 — available for full-time roles starting May 2026. Open to on-site, hybrid, or remote positions. Strong interest in AI/ML engineering, full-stack development, and applied software engineering roles. Familiar with both enterprise .NET ecosystems (from UWM internship) and Python-centric AI/ML workflows (from coursework and personal projects)."
+}
