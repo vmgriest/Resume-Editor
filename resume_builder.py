@@ -61,7 +61,7 @@ RULES:
 - Include ALL work experience entries from the profile — never omit any job.
 - Select the most relevant bullets for each role (3-5 max per job).
 - Write a new professional summary (3-4 sentences) tuned to this specific job.
-- Include ALL projects from the profile. Lead with the most relevant ones, but keep every project.
+- Include 6-7 projects. Lead with the most relevant ones, then fill with others to show breadth.
 - Keep every bullet to one line, starting with an action verb.
 - Skills must only contain items actually in the profile.
 
@@ -217,6 +217,38 @@ class Block:
         self.base_len = len(text.rstrip("\n"))  # length before the tab
 
 
+_ACRONYMS = {
+    "Ai", "Ml", "Api", "Apis", "Sql", "Nosql", "Css", "Html", "Http", "Https",
+    "Url", "Urls", "Ui", "Ux", "Ci", "Cd", "Aws", "Gcp", "Sdk", "Ide",
+    "Orm", "Mvc", "Mvvm", "Jwt", "Oauth", "Rest", "Grpc", "Llm", "Llms",
+    "Nlp", "Cv", "Gpu", "Cpu", "Os", "Db", "Id", "Ids", "Cli", "Gui",
+    "Json", "Xml", "Yaml", "Csv", "Pdf", "Ssms", "Ajax",
+}
+_MIXED_CASE = {
+    "Devops": "DevOps",
+}
+
+def _fix_token(token: str) -> str:
+    if token in _ACRONYMS:
+        return token.upper()
+    if token in _MIXED_CASE:
+        return _MIXED_CASE[token]
+    return token
+
+def _fix_acronyms(text: str) -> str:
+    """After title-casing, restore known acronyms to all-caps and fix mixed-case words."""
+    words = text.split()
+    fixed = []
+    for w in words:
+        # Handle slash-separated tokens like "Ai/Ml" or "Cloud/Devops"
+        if "/" in w:
+            parts = w.split("/")
+            fixed.append("/".join(_fix_token(p) for p in parts))
+        else:
+            fixed.append(_fix_token(w))
+    return " ".join(fixed)
+
+
 def build_blocks(resume: dict, info: dict) -> list[Block]:
     """Turn the structured resume data into an ordered list of Blocks."""
     b: list[Block] = []
@@ -283,7 +315,7 @@ def build_blocks(resume: dict, info: dict) -> list[Block]:
             co_loc = f"{co}, {loc}" if loc else co
             b.append(Block(co_loc))
             for bullet in exp.get("bullets", []):
-                b.append(Block(bullet, bullet=True))
+                b.append(Block(bullet[:1].upper() + bullet[1:] if bullet else "", bullet=True))
 
     # ── Projects ────────────────────────────────────────────────────────────
     if resume.get("projects"):
@@ -302,6 +334,7 @@ def build_blocks(resume: dict, info: dict) -> list[Block]:
         b.append(Block(""))
         b.append(Block("Technical Skills", style="HEADING_2", border_bottom=True))
         for category, items in resume["skills"].items():
+            category = _fix_acronyms(category.title())
             line = f"{category}: {items}"
             b.append(Block(line, bold_chars=len(category) + 1))  # bold "Category:"
 
@@ -309,13 +342,13 @@ def build_blocks(resume: dict, info: dict) -> list[Block]:
 
 
 _FONT_PT = {
-    "HEADING_1": 18,
-    "HEADING_2": 12,
+    "HEADING_1": 16,
+    "HEADING_2": 11,
     "NORMAL_TEXT": 10,
 }
 
-# Content width: 8.5in page - 0.5in left margin - 0.5in right margin = 7.5in = 540pt
-_CONTENT_WIDTH_PT = 540
+# Content width: 8.5in page - 0.4in margins each side = 7.7in = 554pt
+_CONTENT_WIDTH_PT = 554
 
 
 def blocks_to_requests(blocks: list[Block]) -> list[dict]:
@@ -356,12 +389,13 @@ def blocks_to_requests(blocks: list[Block]) -> list[dict]:
             })
 
         # Tight spacing on every block
+        space_below = 3 if blk.border_bottom else 1
         para_requests.append({
             "updateParagraphStyle": {
                 "range": {"startIndex": pos, "endIndex": end},
                 "paragraphStyle": {
                     "spaceAbove": {"magnitude": 0, "unit": "PT"},
-                    "spaceBelow": {"magnitude": 2, "unit": "PT"},
+                    "spaceBelow": {"magnitude": space_below, "unit": "PT"},
                     "lineSpacing": 100,
                 },
                 "fields": "spaceAbove,spaceBelow,lineSpacing",
@@ -387,14 +421,17 @@ def blocks_to_requests(blocks: list[Block]) -> list[dict]:
                 }
             })
 
-        # Font size (whole block except trailing \n)
+        # Font family + size (whole block except trailing \n)
         if n > 1:
             pt = _FONT_PT.get(blk.style, 10)
             text_requests.append({
                 "updateTextStyle": {
                     "range": {"startIndex": pos, "endIndex": end - 1},
-                    "textStyle": {"fontSize": {"magnitude": pt, "unit": "PT"}},
-                    "fields": "fontSize",
+                    "textStyle": {
+                        "fontSize": {"magnitude": pt, "unit": "PT"},
+                        "weightedFontFamily": {"fontFamily": "Calibri", "weight": 400},
+                    },
+                    "fields": "fontSize,weightedFontFamily",
                 }
             })
 
@@ -449,8 +486,8 @@ def blocks_to_requests(blocks: list[Block]) -> list[dict]:
 
         pos = end
 
-    # ── 5. Narrow margins (0.5 in = 36 pt) ───────────────────────────────────
-    margin = {"magnitude": 36, "unit": "PT"}
+    # ── 5. Narrow margins (0.4 in = 29 pt) ───────────────────────────────────
+    margin = {"magnitude": 29, "unit": "PT"}
     doc_style_requests = [
         {
             "updateDocumentStyle": {
