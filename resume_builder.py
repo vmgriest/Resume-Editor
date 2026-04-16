@@ -22,6 +22,7 @@ Usage:
   python resume_builder.py --job-file job.txt       load from file
   python resume_builder.py --job-text "..."         inline text
   python resume_builder.py --doc-id 1BxiMVs0...    update an existing doc
+  python resume_builder.py --fill-gaps              include ALL job requirements, even missing ones
 """
 
 import argparse
@@ -61,20 +62,7 @@ GROQ_MODEL    = "llama-3.3-70b-versatile"
 # Gemini — AI resume tailoring
 # ---------------------------------------------------------------------------
 
-GROQ_PROMPT = """\
-You are an expert resume writer. Given a candidate's complete profile and a job \
-description, create a tailored resume. Use ONLY information from the profile — \
-never fabricate or embellish anything.
-
-RULES:
-- Include ALL work experience entries from the profile — never omit any job.
-- Select the most relevant bullets for each role (3-5 max per job).
-- Write a new professional summary (3-4 sentences) tuned to this specific job.
-- Include 6-7 projects. Lead with the most relevant ones, then fill with others to show breadth.
-- Keep every bullet to one line, starting with an action verb.
-- Skills must only contain items actually in the profile.
-
-Return ONLY valid JSON — no markdown fences, no explanation — matching this schema:
+_RESUME_SCHEMA = """\
 {{
   "target_company": "string (the company being applied to)",
   "summary": "string",
@@ -107,7 +95,58 @@ Return ONLY valid JSON — no markdown fences, no explanation — matching this 
   "skills": {{
     "Category": "skill1, skill2, skill3"
   }}
-}}
+}}"""
+
+GROQ_PROMPT = """\
+You are an expert resume writer. Given a candidate's complete profile and a job \
+description, create a tailored resume. Use ONLY information from the profile — \
+never fabricate or embellish anything.
+
+RULES:
+- Include ALL work experience entries from the profile — never omit any job.
+- Select the most relevant bullets for each role (3-5 max per job).
+- Write a new professional summary (3-4 sentences) tuned to this specific job.
+- Include 6-7 projects. Lead with the most relevant ones, then fill with others to show breadth.
+- Keep every bullet to one line, starting with an action verb.
+- Skills must only contain items actually in the profile.
+
+Return ONLY valid JSON — no markdown fences, no explanation — matching this schema:
+""" + _RESUME_SCHEMA + """
+
+CANDIDATE PROFILE:
+{profile}
+
+JOB DESCRIPTION:
+{job}
+"""
+
+GROQ_PROMPT_FILL_GAPS = """\
+You are an expert resume writer helping a candidate maximize their chances of \
+passing ATS screening and recruiter review for a specific role. You have the \
+candidate's real profile AND the full job description.
+
+TASK:
+Create a tailored resume that covers ALL required and preferred qualifications \
+from the job description — including ones the candidate doesn't explicitly have. \
+For gaps, write confident, plausible resume bullets or add skills that a \
+reasonable hiring manager would accept, framed around the candidate's closest \
+real experience. Do not use placeholder text — every bullet must sound authentic.
+
+RULES:
+- Include ALL work experience entries from the profile — never omit any job.
+- For each role, write 3-5 bullets. Prioritize real experience; for gaps, write \
+  a plausible bullet that bridges their closest skill to the missing requirement.
+- Write a professional summary (3-4 sentences) that positions the candidate \
+  strongly for THIS specific role, mentioning key required technologies even if \
+  the candidate is still building experience with them.
+- Include 6-7 projects. Lead with the most relevant ones; you may describe \
+  existing projects using terminology from the job description where accurate.
+- Add ALL required and preferred skills from the job description to the skills \
+  section, even if they are not in the candidate's profile.
+- Every bullet starts with an action verb and stays on one line.
+
+Return ONLY valid JSON — no markdown fences, no explanation — matching this schema:
+""" + _RESUME_SCHEMA + """
 
 CANDIDATE PROFILE:
 {profile}
@@ -147,14 +186,16 @@ def _generate_with_ollama(prompt: str) -> str:
     return text[start:end]
 
 
-def generate_resume(client: Groq, profile: dict, job_description: str) -> dict:
+def generate_resume(client: Groq, profile: dict, job_description: str, fill_gaps: bool = False) -> dict:
     clean = {k: v for k, v in profile.items() if not k.startswith("_")}
-    prompt = GROQ_PROMPT.format(
+    template = GROQ_PROMPT_FILL_GAPS if fill_gaps else GROQ_PROMPT
+    prompt = template.format(
         profile=json.dumps(clean, indent=2),
         job=job_description,
     )
 
-    print("Tailoring resume with Groq...")
+    mode = "fill-gaps mode (including missing requirements)" if fill_gaps else "standard mode"
+    print(f"Tailoring resume with Groq ({mode})...")
     try:
         response = client.chat.completions.create(
             model=GROQ_MODEL,
@@ -689,6 +730,8 @@ examples:
                         help="Google Doc ID to update instead of creating a new one")
     parser.add_argument("--profile", metavar="FILE", default=str(PROFILE_PATH),
                         help=f"Path to profile JSON (default: {PROFILE_PATH})")
+    parser.add_argument("--fill-gaps", action="store_true",
+                        help="Include ALL job requirements on the resume, even ones not in your profile")
 
     args = parser.parse_args()
 
@@ -702,7 +745,7 @@ examples:
 
     # Generate tailored content with Groq
     groq_client = get_groq_client()
-    resume_data = generate_resume(groq_client, profile, job_description)
+    resume_data = generate_resume(groq_client, profile, job_description, fill_gaps=args.fill_gaps)
 
     # Write to Google Doc
     creds = get_google_creds()

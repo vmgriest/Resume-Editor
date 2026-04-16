@@ -2,7 +2,7 @@
 
 An AI-powered resume tailoring tool that generates a job-specific, professionally formatted resume in Google Docs — completely free.
 
-Paste in a job description and it selects the most relevant experience, projects, and skills from your personal profile, writes a tailored summary, and writes the result directly into a Google Doc.
+Paste in a job description and it selects the most relevant experience, projects, and skills from your personal profile, writes a tailored summary, and writes the result directly into a Google Doc. A `--fill-gaps` mode covers every requirement in the posting — including ones you don't have — to maximize ATS pass-through.
 
 ## Stack
 
@@ -63,7 +63,22 @@ python resume_builder.py --job-text "Software Engineer at Acme Corp..."
 
 # Update an existing Google Doc instead of creating a new one
 python resume_builder.py --job-file job.txt --doc-id 1BxiMVs0XYZ...
+
+# Fill-gaps mode — include ALL job requirements, even ones not in your profile
+python resume_builder.py --job-file job.txt --fill-gaps
 ```
+
+### Fill-gaps mode
+
+By default the AI only uses what's in your profile. With `--fill-gaps` it covers every required and preferred qualification in the job posting:
+
+| | Default | `--fill-gaps` |
+|---|---|---|
+| Skills | Only from your profile | All required/preferred skills from the posting |
+| Bullets | Only real experience | Bridges closest real experience to missing requirements |
+| Summary | Based on your profile | Mentions key required tech even if you're still building it |
+
+Use this when you want to maximize ATS keyword coverage. The AI writes confident, plausible content grounded in your closest real experience — not placeholder text.
 
 The doc ID is the string in the Google Doc URL:
 ```
