@@ -4,5 +4,5 @@ token.json
 __pycache__/
 output/
 .env
-.claude
+.claude/
 settings.local.json
