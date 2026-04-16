@@ -1,6 +1,5 @@
 {
   "_instructions": "Your personal data store. Add more accomplishments, details, or context at any time — Claude selects what's most relevant per job.",
-
   "personal_info": {
     "name": "Vincent Griest",
     "email": "vmgriest@gmail.com",
@@ -10,9 +9,7 @@
     "github": "https://github.com/vmgriest",
     "portfolio": "https://vmgriest.github.io/Portfolio/"
   },
-
   "professional_summary": "Computer Science student at Oakland University (AI/ML track, Honors College, GPA 3.85) graduating April 2026, with hands-on full-stack development experience from a software engineering internship at a large fintech company. Comfortable across the stack — from REST APIs and enterprise C#/.NET to Python ML pipelines and computer vision. Passionate about applied AI and building software that solves real problems.",
-
   "work_experience": [
     {
       "company": "The Robot Garage",
@@ -26,7 +23,10 @@
         "Communicate complex engineering concepts to students of varying ages and skill levels",
         "Foster problem-solving and iterative thinking through hands-on project-based learning"
       ],
-      "technologies": ["Lego Mindstorms", "Robotics"]
+      "technologies": [
+        "Lego Mindstorms",
+        "Robotics"
+      ]
     },
     {
       "company": "United Wholesale Mortgage",
@@ -43,7 +43,20 @@
         "Collaborated daily with cross-functional teams including product, QA, and business stakeholders to resolve technical challenges and align deliverables with business needs",
         "Gained hands-on experience with enterprise-scale code organization, CI/CD deployment pipelines, and source control workflows in a large engineering organization"
       ],
-      "technologies": ["C#", ".NET", "Razor", "HTML", "CSS", "JavaScript", "AJAX", "Redis", "SQL Server", "SSMS", "Azure", "Git"]
+      "technologies": [
+        "C#",
+        ".NET",
+        "Razor",
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "AJAX",
+        "Redis",
+        "SQL Server",
+        "SSMS",
+        "Azure",
+        "Git"
+      ]
     },
     {
       "company": "Oakland University — School of Engineering and Computer Science",
@@ -60,17 +73,61 @@
       "technologies": []
     }
   ],
-
   "skills": {
-    "programming_languages": ["Python", "C#", "JavaScript", "C", "Java", "PHP", "HTML", "CSS", "SQL", "R"],
-    "frameworks_libraries": ["ASP.NET", "Razor Pages", "REST APIs", "AJAX", "Flask", "PyTorch", "JavaFX"],
-    "ai_ml": ["Computer Vision", "Deep Learning", "NLP", "Machine Learning", "Ollama", "Gemma (multimodal LLM)"],
-    "databases": ["MySQL", "SQL Server (SSMS)", "Redis"],
-    "cloud_devops": ["Azure", "Docker", "Git", "CI/CD pipelines", "Source control workflows"],
-    "tools": ["Visual Studio", "GitHub Copilot", "Claude Code"],
-    "soft_skills": ["Cross-functional collaboration", "Technical communication", "Teaching and mentorship", "Problem-solving", "Iterative development"]
+    "programming_languages": [
+      "Python",
+      "C#",
+      "JavaScript",
+      "C",
+      "Java",
+      "PHP",
+      "HTML",
+      "CSS",
+      "SQL",
+      "R"
+    ],
+    "frameworks_libraries": [
+      "ASP.NET",
+      "Razor Pages",
+      "REST APIs",
+      "AJAX",
+      "Flask",
+      "PyTorch",
+      "JavaFX"
+    ],
+    "ai_ml": [
+      "Computer Vision",
+      "Deep Learning",
+      "NLP",
+      "Machine Learning",
+      "Ollama",
+      "Gemma (multimodal LLM)"
+    ],
+    "databases": [
+      "MySQL",
+      "SQL Server (SSMS)",
+      "Redis"
+    ],
+    "cloud_devops": [
+      "Azure",
+      "Docker",
+      "Git",
+      "CI/CD pipelines",
+      "Source control workflows"
+    ],
+    "tools": [
+      "Visual Studio",
+      "GitHub Copilot",
+      "Claude Code"
+    ],
+    "soft_skills": [
+      "Cross-functional collaboration",
+      "Technical communication",
+      "Teaching and mentorship",
+      "Problem-solving",
+      "Iterative development"
+    ]
   },
-
   "education": [
     {
       "institution": "Oakland University",
@@ -91,12 +148,32 @@
       ]
     }
   ],
-
   "projects": [
+    {
+      "name": "URL Shortener",
+      "description": "Production-grade URL shortener built with FastAPI and PostgreSQL, featuring a Redis read-through cache, token bucket rate limiting, and full Prometheus/Grafana observability. Deployed with Docker Compose. Load tested with k6 — achieves ~5ms redirects at 500 req/s.",
+      "technologies": ["Python", "FastAPI", "PostgreSQL", "Redis", "Docker", "Docker Compose", "Prometheus", "Grafana", "SQLAlchemy", "pytest", "asyncpg", "Pydantic", "REST API"],
+      "url": "https://github.com/vmgriest/URL-Shortener",
+      "highlights": [
+        "Redis read-through cache reduces DB load; ~5ms redirect latency at 500 req/s under k6 load test",
+        "Token bucket rate limiting implemented from scratch to protect against abuse",
+        "Full observability stack: Prometheus metrics + Grafana dashboards via Docker Compose",
+        "Async FastAPI backend with SQLAlchemy 2.0 and asyncpg for non-blocking DB access",
+        "Comprehensive async test suite with pytest and pytest-asyncio"
+      ],
+      "role": "Solo"
+    },
     {
       "name": "Produce Freshness Classifier (SpoiledOrNot)",
       "description": "AI-powered computer vision system that detects produce freshness in real-time using deep learning with ResNet-18 and PyTorch. Integrated Gemma 4 multimodal AI via Ollama for natural language freshness analysis. Served via Flask API.",
-      "technologies": ["Python", "PyTorch", "ResNet-18", "Flask", "Computer Vision", "Deep Learning", "Gemma 4", "Ollama", "Multimodal AI"],
+      "technologies": [
+        "Flask",
+        "HTML",
+        "OpenCV",
+        "PyTorch",
+        "Python",
+        "scikit-learn"
+      ],
       "url": "https://github.com/vmgriest/SpoiledOrNot",
       "highlights": [
         "Real-time freshness detection using ResNet-18 deep learning model",
@@ -108,7 +185,9 @@
     {
       "name": "Mini Search Engine",
       "description": "Lightweight terminal-based information retrieval system built from scratch, implementing an inverted index with positional tracking to support phrase queries and term frequency ranking.",
-      "technologies": ["Python", "Inverted Index", "Information Retrieval", "TF Ranking"],
+      "technologies": [
+        "Python"
+      ],
       "url": "https://github.com/vmgriest/MiniSearch-Engine",
       "highlights": [
         "Supports phrase queries via positional tracking",
@@ -119,7 +198,10 @@
     {
       "name": "Amazon Reviews Classifier",
       "description": "Natural language processing system that classifies customer reviews as positive or negative. Serves 4 different machine learning models through a unified REST API, allowing runtime model selection. Applies standard text preprocessing pipelines.",
-      "technologies": ["Python", "NLP", "Machine Learning", "REST API", "scikit-learn", "Flask", "Text Preprocessing"],
+      "technologies": [
+        "HTML",
+        "Python"
+      ],
       "url": "https://github.com/vmgriest/Amazon-Reviews-Text-Mining",
       "highlights": [
         "Serves 4 ML models via a single unified Flask API",
@@ -130,7 +212,10 @@
     {
       "name": "Credit Risk Prediction System",
       "description": "Machine learning system that compares multiple classification models for credit risk assessment. Evaluates and benchmarks different algorithms and serves predictions via a Flask web interface.",
-      "technologies": ["Python", "scikit-learn", "Flask", "Machine Learning", "Classification"],
+      "technologies": [
+        "JavaScript",
+        "Python"
+      ],
       "url": "https://github.com/vmgriest/Credit-Risk-Prediction-System",
       "highlights": [
         "Compares multiple ML classification models for risk assessment",
@@ -141,7 +226,12 @@
     {
       "name": "AI Prompt Efficiency Tracker",
       "description": "Lightweight tool to compare and evaluate prompt and AI model performance. Enables systematic benchmarking of different prompts and models to measure output quality and efficiency.",
-      "technologies": ["Python", "AI", "Prompt Engineering", "Benchmarking"],
+      "technologies": [
+        "Python",
+        "AI",
+        "Prompt Engineering",
+        "Benchmarking"
+      ],
       "url": "https://github.com/vmgriest/AI-Prompt-Efficiency-Tracker",
       "highlights": [
         "Systematic comparison of prompt and model performance",
@@ -152,7 +242,14 @@
     {
       "name": "Quizoodle",
       "description": "Multi-role academic platform supporting course management, collaborative study set creation, and integrated messaging. Full-stack web application with role-based access for students and instructors.",
-      "technologies": ["PHP", "JavaScript", "HTML", "CSS", "MySQL", "REST API"],
+      "technologies": [
+        "PHP",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "MySQL",
+        "REST API"
+      ],
       "url": "https://github.com/vmgriest/Quizoodle",
       "highlights": [
         "Multi-role access control for students and instructors",
@@ -163,7 +260,13 @@
     {
       "name": "Recipe Generator",
       "description": "Full-stack web application built at Grizzhacks 2024 hackathon that generates recipes from user-provided ingredients. Frontend collects ingredients and sends them to a Flask backend API which executes matching logic.",
-      "technologies": ["Python", "Flask", "HTML", "CSS", "REST API"],
+      "technologies": [
+        "Python",
+        "Flask",
+        "HTML",
+        "CSS",
+        "REST API"
+      ],
       "url": "https://github.com/vmgriest/RecipeGenerator",
       "highlights": [
         "Built at Grizzhacks 2024 hackathon",
@@ -174,7 +277,12 @@
     {
       "name": "Grizz-POP",
       "description": "Event organizer web platform for Oakland University students. Allows students to discover, create, and manage campus events with persistent database storage.",
-      "technologies": ["PHP", "SQL", "HTML", "CSS"],
+      "technologies": [
+        "PHP",
+        "SQL",
+        "HTML",
+        "CSS"
+      ],
       "url": "https://github.com/vmgriest/Grizz-POP",
       "highlights": [
         "Event discovery and management platform for OU students",
@@ -185,7 +293,9 @@
     {
       "name": "CocktailMaster",
       "description": "Cocktail discovery web application powered by TheCocktailDB API. Users can search and browse cocktail recipes fetched from an external REST API via a Flask backend.",
-      "technologies": ["Python", "Flask", "REST API", "HTML", "CSS"],
+      "technologies": [
+        "Python"
+      ],
       "url": "https://github.com/vmgriest/CocktailMaster",
       "highlights": [
         "Integrates third-party REST API (TheCocktailDB)",
@@ -196,7 +306,10 @@
     {
       "name": "GradeMaster",
       "description": "Desktop grade management application for teachers and students featuring grade entry, tracking, and data visualization built with JavaFX.",
-      "technologies": ["Java", "JavaFX"],
+      "technologies": [
+        "Java",
+        "JavaFX"
+      ],
       "url": "https://github.com/vmgriest/GradeMaster",
       "highlights": [
         "Desktop GUI application using JavaFX",
@@ -207,7 +320,9 @@
     {
       "name": "MoneyConverter",
       "description": "Currency converter desktop application supporting conversions between USD, JPY, AUD, EUR, and GBP built in Java.",
-      "technologies": ["Java"],
+      "technologies": [
+        "Java"
+      ],
       "url": "https://github.com/vmgriest/MoneyConverter",
       "highlights": [
         "Multi-currency conversion (USD, JPY, AUD, EUR, GBP)"
@@ -215,18 +330,20 @@
       "role": "Solo"
     }
   ],
-
   "certifications": [],
-
   "achievements_awards": [
     "Honors College member at Oakland University (selective admission based on academic merit)"
   ],
-
   "languages": [
-    {"language": "English", "proficiency": "Native"}
+    {
+      "language": "English",
+      "proficiency": "Native"
+    }
   ],
-
-  "volunteer_leadership": ["National Honors Society","Vice President of Oakland Tennis Club", "Vice President of Oakland Pickle Ball Club"],
-
+  "volunteer_leadership": [
+    "National Honors Society",
+    "Vice President of Oakland Tennis Club",
+    "Vice President of Oakland Pickle Ball Club"
+  ],
   "additional_context": "Currently graduating April 2026 — available for full-time roles starting May 2026. Open to on-site, hybrid, or remote positions. Strong interest in AI/ML engineering, full-stack development, and applied software engineering roles. Familiar with both enterprise .NET ecosystems (from UWM internship) and Python-centric AI/ML workflows (from coursework and personal projects)."
 }

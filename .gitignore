@@ -1,5 +1,6 @@
 credentials.json
 token.json
+github_token.json
 *.pyc
 __pycache__/
 output/

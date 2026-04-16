@@ -1,35 +1,32 @@
-NAMO TECHNOLOGIES LLC
-Staffing & Recruiting
-Software Engineer
-Posted 2 days ago∙Apply by May 14, 2026 at 12:59 AM
+Teksolve IT Solutions LLC logo
+Teksolve IT Solutions LLC
+Information Technology
+Junior Data Engineer
+Posted 2 weeks ago∙Apply by May 3, 2026 at 2:29 PM
 At a glance
-Paid
-Onsite, based in Irving, TX
+$60–70K/yr
+Medical coverage
+Onsite, based in Charlotte, NC
 Work in person from the location
 Job
 Full-time
 US work authorization required
-Open to candidates with OPT/CPT
+Eligible for visa sponsorship and open to candidates with OPT/CPT
 Job description
 
-We are seeking a motivated Software Engineer with experience (or strong academic/internship project experience) to join our team. This role is ideal for Computer Science graduates who are passionate about building scalable applications, solving complex problems, and working with modern technologies across the software development lifecycle.
+We are looking for a curious, motivated data engineer to join our growing data platform team. You will help design, build, and maintain the pipelines and infrastructure that power our analytics, reporting, and machine learning products. This is a hands-on, learning-focused role ideal for recent graduates or early-career professionals eager to work at scale.
 
-Responsibilities:
+Responsibilities
 
-    Design, develop, and maintain software applications and systems
-    Collaborate with cross-functional teams to deliver high-quality solutions
-    Write clean, efficient, and well-documented code
-    Debug, test, and optimize application performance
-    Participate in code reviews and follow software development best practices
-    Work with databases and integrate APIs/services
-    Contribute to system design and technical discussions
+    Build and maintain batch and streaming data pipelines using tools like Apache Spark, Kafka, or Airflow.
+    Design and optimize data models in data warehouses (BigQuery, Snowflake, or Redshift).
+    Collaborate with data analysts and ML engineers to understand data requirements and deliver clean, reliable datasets.
+    Monitor pipeline health, troubleshoot failures, and improve data quality and observability.
+    Write clean, well-documented SQL and Python code following team standards.
+    Participate in code reviews, sprint planning, and cross-functional data discussions.
+    Assist in migrating legacy ETL workflows to modern ELT-based architectures.
 
-Required Skills:
+Qualifications
 
-    Strong programming fundamentals (any language: Java, Python, C++, JavaScript, etc.)
-    Understanding of data structures and algorithms
-    Basic knowledge of object-oriented programming (OOP)
-    Familiarity with databases (SQL or NoSQL)
-    Knowledge of software development lifecycle (SDLC)
-    Good problem-solving and analytical skills
-    Strong communication and teamwork abilities
+    Bachelor's or Master's degree in Computer Science, Information Systems, Statistics, or a related field.
+    0–2 years of professional or internship experience is a big plus

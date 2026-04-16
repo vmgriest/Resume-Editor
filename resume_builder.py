@@ -99,16 +99,20 @@ _RESUME_SCHEMA = """\
 
 GROQ_PROMPT = """\
 You are an expert resume writer. Given a candidate's complete profile and a job \
-description, create a tailored resume. Use ONLY information from the profile — \
+description, create a tailored one-page resume. Use ONLY information from the profile — \
 never fabricate or embellish anything.
 
-RULES:
-- Include ALL work experience entries from the profile — never omit any job.
-- Select the most relevant bullets for each role (3-5 max per job).
-- Write a new professional summary (3-4 sentences) tuned to this specific job.
-- Include 6-7 projects. Lead with the most relevant ones, then fill with others to show breadth.
-- Keep every bullet to one line, starting with an action verb.
-- Skills must only contain items actually in the profile.
+DETAIL & LENGTH RULES:
+- No summary section — jump straight into education then experience.
+- Work experience: include ALL jobs. Allocate bullets by relevance: give the most \
+  relevant job 4-5 detailed bullets, secondary jobs 2-3, least relevant 1-2. \
+  Each bullet starts with an action verb and includes specific details, technologies, \
+  and outcomes from the profile — do not truncate or genericize real accomplishments.
+- Projects: 4-5 most relevant. Each description is 2-3 sentences covering what it \
+  does, the key technologies used, and one notable technical detail or outcome.
+- Skills: 5-6 categories using items actually in the profile, tailored to the job.
+- The resume should feel dense and substantive — every section should be rich with \
+  real detail, not vague one-liners.
 
 Return ONLY valid JSON — no markdown fences, no explanation — matching this schema:
 """ + _RESUME_SCHEMA + """
@@ -121,29 +125,26 @@ JOB DESCRIPTION:
 """
 
 GROQ_PROMPT_FILL_GAPS = """\
-You are an expert resume writer helping a candidate maximize their chances of \
-passing ATS screening and recruiter review for a specific role. You have the \
-candidate's real profile AND the full job description.
+You are an expert resume writer helping a candidate pass ATS screening for a \
+specific role. You have the candidate's real profile AND the full job description.
 
 TASK:
-Create a tailored resume that covers ALL required and preferred qualifications \
-from the job description — including ones the candidate doesn't explicitly have. \
-For gaps, write confident, plausible resume bullets or add skills that a \
-reasonable hiring manager would accept, framed around the candidate's closest \
-real experience. Do not use placeholder text — every bullet must sound authentic.
+Create a tailored one-page resume. Cover key required qualifications — including \
+gaps — by framing the candidate's closest real experience toward each requirement. \
+Every bullet must sound authentic; no placeholder text.
 
-RULES:
-- Include ALL work experience entries from the profile — never omit any job.
-- For each role, write 3-5 bullets. Prioritize real experience; for gaps, write \
-  a plausible bullet that bridges their closest skill to the missing requirement.
-- Write a professional summary (3-4 sentences) that positions the candidate \
-  strongly for THIS specific role, mentioning key required technologies even if \
-  the candidate is still building experience with them.
-- Include 6-7 projects. Lead with the most relevant ones; you may describe \
-  existing projects using terminology from the job description where accurate.
-- Add ALL required and preferred skills from the job description to the skills \
-  section, even if they are not in the candidate's profile.
-- Every bullet starts with an action verb and stays on one line.
+DETAIL & LENGTH RULES:
+- No summary section — jump straight into education then experience.
+- Work experience: include ALL jobs. Allocate bullets by relevance: give the most \
+  relevant job 4-5 detailed bullets, secondary jobs 2-3, least relevant 1-2. \
+  Each bullet starts with an action verb with specific details. One bullet per job \
+  may bridge a gap — frame the candidate's closest real skill toward the requirement.
+- Projects: 4-5 most relevant. Each description is 2-3 sentences covering what it \
+  does, the key technologies, and one notable technical detail. Use job description \
+  terminology where it accurately describes the project.
+- Skills: 5-6 categories. Include the most important missing required skills from \
+  the job description — prioritize, do NOT dump every skill listed in the posting.
+- The resume should feel dense and substantive — every section rich with real detail.
 
 Return ONLY valid JSON — no markdown fences, no explanation — matching this schema:
 """ + _RESUME_SCHEMA + """
@@ -171,7 +172,6 @@ OLLAMA_BASE_URL = "http://localhost:11434/v1"
 
 
 def _generate_with_ollama(prompt: str) -> str:
-    print("Groq rate limit hit — falling back to Ollama (llama3 local)...")
     client = openai.OpenAI(base_url=OLLAMA_BASE_URL, api_key="ollama")
     response = client.chat.completions.create(
         model=OLLAMA_MODEL,
@@ -194,8 +194,8 @@ def generate_resume(client: Groq, profile: dict, job_description: str, fill_gaps
         job=job_description,
     )
 
-    mode = "fill-gaps mode (including missing requirements)" if fill_gaps else "standard mode"
-    print(f"Tailoring resume with Groq ({mode})...")
+    mode = "fill-gaps" if fill_gaps else "standard"
+    print(f"[model] Using Groq ({GROQ_MODEL}) — {mode} mode")
     try:
         response = client.chat.completions.create(
             model=GROQ_MODEL,
@@ -203,7 +203,10 @@ def generate_resume(client: Groq, profile: dict, job_description: str, fill_gaps
             response_format={"type": "json_object"},
         )
         text = response.choices[0].message.content
+        tokens = getattr(response.usage, "total_tokens", None)
+        print(f"[model] Groq responded ({tokens} tokens)" if tokens else "[model] Groq responded")
     except GroqRateLimitError:
+        print("[model] Groq rate limit hit — falling back to local Ollama (llama3:8b). Output quality may be lower.")
         text = _generate_with_ollama(prompt)
 
     try:
@@ -216,6 +219,11 @@ def generate_resume(client: Groq, profile: dict, job_description: str, fill_gaps
             print(f"[error] Could not parse AI response: {e}")
             print("Response preview:", text[:400])
             sys.exit(1)
+
+    # Safety trim — caps outliers without killing detail on the main job
+    for exp in resume_data.get("experience", []):
+        exp["bullets"] = exp.get("bullets", [])[:5]
+    resume_data["projects"] = resume_data.get("projects", [])[:5]
 
     # Inject GitHub URLs from profile — Groq doesn't preserve them
     url_map = {p["name"].lower(): p.get("url", "") for p in profile.get("projects", [])}
