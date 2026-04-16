@@ -3,7 +3,8 @@
     "allow": [
       "Bash(pip install *)",
       "Bash(python -c \"from google import genai; print\\('google-genai OK'\\)\")",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "Bash(powershell.exe -Command \"Copy-Item -Path 'C:\\\\Users\\\\vmgri\\\\Resume-Editor' -Destination 'C:\\\\Users\\\\vmgri\\\\Desktop\\\\Coding Practice\\\\Resume-Editor' -Recurse -Force; Write-Host 'Done'\")"
     ]
   }
 }
