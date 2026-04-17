@@ -1,6 +1,7 @@
 credentials.json
 token.json
 github_token.json
+job.txt
 *.pyc
 __pycache__/
 output/
