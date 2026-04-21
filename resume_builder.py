@@ -108,8 +108,13 @@ DETAIL & LENGTH RULES:
   relevant job 4-5 detailed bullets, secondary jobs 2-3, least relevant 1-2. \
   Each bullet starts with an action verb and includes specific details, technologies, \
   and outcomes from the profile — do not truncate or genericize real accomplishments.
-- Projects: 4-5 most relevant. Each description is 2-3 sentences covering what it \
-  does, the key technologies used, and one notable technical detail or outcome.
+- Projects: Select the 4-5 projects that BEST match the specific job requirements. \
+  First identify the key technical skills, tools, and domains in the job description. \
+  Then score EVERY project in the profile against those requirements — consider \
+  technology overlap, domain similarity, and complexity. Pick the highest-scoring \
+  projects, not just the first ones listed. Different jobs should yield different \
+  project selections. Each description is 2-3 sentences covering what it does, the \
+  key technologies used, and one notable technical detail or outcome.
 - Skills: 5-6 categories using items actually in the profile, tailored to the job.
 - The resume should feel dense and substantive — every section should be rich with \
   real detail, not vague one-liners.
@@ -139,9 +144,14 @@ DETAIL & LENGTH RULES:
   relevant job 4-5 detailed bullets, secondary jobs 2-3, least relevant 1-2. \
   Each bullet starts with an action verb with specific details. One bullet per job \
   may bridge a gap — frame the candidate's closest real skill toward the requirement.
-- Projects: 4-5 most relevant. Each description is 2-3 sentences covering what it \
-  does, the key technologies, and one notable technical detail. Use job description \
-  terminology where it accurately describes the project.
+- Projects: Select the 4-5 projects that BEST match the specific job requirements. \
+  First identify the key technical skills, tools, and domains in the job description. \
+  Then score EVERY project in the profile against those requirements — consider \
+  technology overlap, domain similarity, and complexity. Pick the highest-scoring \
+  projects, not just the first ones listed. Different jobs should yield different \
+  project selections. Each description is 2-3 sentences covering what it does, the \
+  key technologies, and one notable technical detail. Use job description terminology \
+  where it accurately describes the project.
 - Skills: 5-6 categories. Include the most important missing required skills from \
   the job description — prioritize, do NOT dump every skill listed in the posting.
 - The resume should feel dense and substantive — every section rich with real detail.

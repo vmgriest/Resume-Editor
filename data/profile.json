@@ -152,7 +152,17 @@
     {
       "name": "URL Shortener",
       "description": "Production-grade URL shortener built with FastAPI and PostgreSQL, featuring a Redis read-through cache, token bucket rate limiting, and full Prometheus/Grafana observability. Deployed with Docker Compose. Load tested with k6 — achieves ~5ms redirects at 500 req/s.",
-      "technologies": ["Python", "FastAPI", "PostgreSQL", "Redis", "Docker", "Docker Compose", "Prometheus", "Grafana", "SQLAlchemy", "pytest", "asyncpg", "Pydantic", "REST API"],
+      "technologies": [
+        "Docker",
+        "Docker Compose",
+        "FastAPI",
+        "JavaScript",
+        "PostgreSQL",
+        "Python",
+        "Redis",
+        "SQLAlchemy",
+        "pytest"
+      ],
       "url": "https://github.com/vmgriest/URL-Shortener",
       "highlights": [
         "Redis read-through cache reduces DB load; ~5ms redirect latency at 500 req/s under k6 load test",
@@ -327,6 +337,131 @@
       "highlights": [
         "Multi-currency conversion (USD, JPY, AUD, EUR, GBP)"
       ],
+      "role": "Solo"
+    },
+    {
+      "name": "Portfolio",
+      "description": "Personal portfolio website showcasing software engineering projects, skills, and experience. Built with HTML/CSS. Live at: https://vmgriest.github.io/Portfolio/",
+      "technologies": [
+        "CSS",
+        "HTML"
+      ],
+      "url": "https://github.com/vmgriest/Portfolio",
+      "highlights": [],
+      "role": "Solo"
+    },
+    {
+      "name": "AI-Prompt-Effiecieny-Tracker",
+      "description": "Lightweight tool to compare and evaluate prompt and AI model performances. Logs results to Google Sheets, supports Ollama models, and provides improvement tips for better scoring. Built in Python for quick A/B testing of prompts across different LLMs.",
+      "technologies": [
+        "Pandas",
+        "Python"
+      ],
+      "url": "https://github.com/vmgriest/AI-Prompt-Effiecieny-Tracker",
+      "highlights": [],
+      "role": "Solo"
+    },
+    {
+      "name": "Resume-Editor",
+      "description": "Resume-Editor is an open-source, AI-powered tool that automatically tailors your resume to a specific job description and writes a professionally formatted copy directly into Google Docs. By leveraging a free LLM (via Groq), it analyzes your personal profile (experience, projects, skills) and a target job posting to select the most relevant content",
+      "technologies": [
+        ".env",
+        "OAuth",
+        "Python"
+      ],
+      "url": "https://github.com/vmgriest/Resume-Editor",
+      "highlights": [],
+      "role": "Solo"
+    },
+    {
+      "name": "AI-Interview-Preparer",
+      "description": "Voice-based interview simulator with AI-powered questions and responses. Features real-time speech input, multiple AI voice options, and playback. Built with Python backend and TypeScript frontend. Practice interviews with natural conversation flow.",
+      "technologies": [
+        "ANTLR",
+        "Batchfile",
+        "C",
+        "C++",
+        "CSS",
+        "Cython",
+        "Fortran",
+        "Go Template",
+        "HTML",
+        "JavaScript",
+        "Meson",
+        "Perl",
+        "PowerShell",
+        "Python",
+        "Roff",
+        "Shell",
+        "TypeScript",
+        "XSLT"
+      ],
+      "url": "https://github.com/vmgriest/AI-Interview-Preparer",
+      "highlights": [],
+      "role": "Solo"
+    },
+    {
+      "name": "Real-Time-Stock-Market-Analytics-Pipeline",
+      "description": "C# app ingesting live stock prices via Kafka, computing 5/20/50-period moving averages, and visualizing in Grafana. Uses PostgreSQL for storage, Docker Compose for containerized microservices, and ASP.NET Core API with Swagger. Demonstrates event-driven streaming and real-time data processing.",
+      "technologies": [
+        "C#",
+        "Docker Compose"
+      ],
+      "url": "https://github.com/vmgriest/Real-Time-Stock-Market-Analytics-Pipeline",
+      "highlights": [],
+      "role": "Solo"
+    },
+    {
+      "name": "Personal-Analytics-Dashboard",
+      "description": "Self-hosted platform tracking screen time, GitHub commits, expenses, and location data. Built with FastAPI + DuckDB for storage, dbt for analytics transformations, and Apache Airflow for nightly scheduling. Includes a CLI tool for data capture and full REST API with Swagger docs.",
+      "technologies": [
+        "Docker",
+        "Docker Compose",
+        "Python",
+        "Shell"
+      ],
+      "url": "https://github.com/vmgriest/Personal-Analytics-Dashboard",
+      "highlights": [],
+      "role": "Solo"
+    },
+    {
+      "name": "Docker-Walkthroughs-Practice",
+      "description": "Docker Walkthrouhg practice",
+      "technologies": [
+        "CSS",
+        "Docker",
+        "EJS",
+        "GitHub Actions",
+        "HTML",
+        "JavaScript",
+        "React"
+      ],
+      "url": "https://github.com/vmgriest/Docker-Walkthroughs-Practice",
+      "highlights": [],
+      "role": "Solo"
+    },
+    {
+      "name": "Time-Zone-Clock",
+      "description": "Displays current time across multiple time zones simultaneously. Built with JavaScript, HTML, and CSS.",
+      "technologies": [
+        "CSS",
+        "HTML",
+        "JavaScript"
+      ],
+      "url": "https://github.com/vmgriest/Time-Zone-Clock",
+      "highlights": [],
+      "role": "Solo"
+    },
+    {
+      "name": "New-Years-Celebration",
+      "description": "Live countdown timer to midnight with automatic confetti fireworks. Built with JavaScript, HTML, and CSS.",
+      "technologies": [
+        "CSS",
+        "HTML",
+        "JavaScript"
+      ],
+      "url": "https://github.com/vmgriest/New-Years-Celebration",
+      "highlights": [],
       "role": "Solo"
     }
   ],
